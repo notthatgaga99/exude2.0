@@ -1,5 +1,6 @@
-# Markdown (not published)
+# Markdown (not published, except the project README)
 *.md
+!README.md
 
 # Python
 __pycache__/
