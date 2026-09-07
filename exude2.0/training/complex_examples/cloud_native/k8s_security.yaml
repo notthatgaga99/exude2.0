@@ -1,0 +1,75 @@
+# Kubernetes Security Configuration - Cloud-native vulnerabilities
+# VULNERABILITY 189: Insecure pod configuration (Line 1)
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: insecure-pod
+spec:
+  # VULNERABILITY 189: Running as root
+  securityContext:
+    runAsUser: 0  # Root user - dangerous
+  
+  containers:
+  - name: app
+    image: myapp:latest
+    # VULNERABILITY 190: Privileged container
+    securityContext:
+      privileged: true  # Full host access
+    
+    # VULNERABILITY 191: Host network access
+    hostNetwork: true
+    
+    # VULNERABILITY 192: Host PID namespace
+    hostPID: true
+    
+    # VULNERABILITY 193: Secrets in environment variables
+    env:
+    - name: DB_PASSWORD
+      value: "hardcoded-password-123"  # Should use Secret
+    
+    # VULNERABILITY 194: No resource limits
+    # resources: {}  # Can consume all resources
+    
+    # VULNERABILITY 195: Insecure volume mounts
+    volumeMounts:
+    - name: host-root
+      mountPath: /host  # Mounts host filesystem
+
+---
+# VULNERABILITY 196: Insecure service account
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: insecure-sa
+  # VULNERABILITY 196: No RBAC restrictions
+  # Can access all resources
+
+---
+# VULNERABILITY 197: Insecure network policy
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: insecure-policy
+spec:
+  # VULNERABILITY 197: Allows all traffic
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - {}  # Allows all ingress
+  egress:
+  - {}  # Allows all egress
+
+---
+# VULNERABILITY 198: Insecure secret storage
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+type: Opaque
+data:
+  # VULNERABILITY 198: Base64 encoded (not encrypted)
+  password: YWRtaW4xMjM=  # "admin123" in base64
+

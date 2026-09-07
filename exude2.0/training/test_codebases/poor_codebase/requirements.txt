@@ -1,0 +1,8 @@
+Flask==2.0.0
+sqlite3
+hashlib
+subprocess
+pickle
+os
+shutil
+

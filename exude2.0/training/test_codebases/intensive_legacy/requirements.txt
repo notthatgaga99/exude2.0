@@ -1,0 +1,12 @@
+# Legacy dependencies with conflicts
+requests==2.25.0  # Required by legacy_api
+# But new_api needs requests==2.28.0
+# Conflict can't be resolved by simple upgrade
+
+old_library==1.0.0  # From 2010, has CVEs but owner won't update
+# CVE-2010-1234: Critical
+# CVE-2015-5678: High
+# No fix available, library abandoned
+
+legacy-db-driver==0.5.0  # Python 2 only, incompatible
+# Can't upgrade without rewriting entire DB layer

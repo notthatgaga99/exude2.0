@@ -1,0 +1,36 @@
+# Agent Framework POC Dependencies
+# These are the dependencies needed for the agent framework proof-of-concept
+
+# Core dependencies (already in Exude2.0)
+# These are listed here for reference - install from exude/requirements.txt first
+
+# LangChain (for LLM client)
+langchain>=0.1.0
+langchain-community>=0.0.20
+langchain-core>=0.1.0
+
+# HTTP client (for ELI API)
+httpx>=0.25.0
+
+# Configuration
+pyyaml>=6.0
+
+# Standard dependencies (should already be installed)
+# - logging (stdlib)
+# - typing (stdlib)
+# - pathlib (stdlib)
+
+# Optional: For future Microsoft Agent Framework integration
+# microsoft-agent-framework  # Not yet available, will be added when released
+
+# Optional: Alternative frameworks (if Microsoft Agent Framework not available)
+# langgraph>=0.0.20  # For graph-based workflows
+# crewai>=0.1.0  # For role-based agents
+# pyautogen>=0.2.0  # For AutoGen (if needed)
+
+
+
+
+
+
+

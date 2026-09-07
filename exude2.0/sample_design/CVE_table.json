@@ -1,0 +1,204 @@
+{
+  "cve_information": [
+    {
+      "cve_id": "CVE-2021-33503",
+      "library_name": "requests",
+      "library_version": "<2.31.0",
+      "description": "SSRF vulnerability in requests library allows attackers to make requests to internal network resources via crafted URLs",
+      "severity": "High",
+      "cwe": "CWE-918",
+      "cvss_score": 7.5,
+      "possible_remediation": "Update requests library to version 2.31.0 or later. Implement URL validation and allowlist before making requests."
+    },
+    {
+      "cve_id": "CVE-2023-30861",
+      "library_name": "flask",
+      "library_version": "<2.3.0",
+      "description": "Cross-site scripting (XSS) vulnerability in Flask template rendering when user input is not properly escaped",
+      "severity": "Medium",
+      "cwe": "CWE-79",
+      "cvss_score": 6.1,
+      "possible_remediation": "Update Flask to version 2.3.0 or later. Use Jinja2's auto-escaping or manually escape user input in templates."
+    },
+    {
+      "cve_id": "CVE-2023-43626",
+      "library_name": "sqlalchemy",
+      "library_version": "<2.0.0",
+      "description": "SQL injection vulnerability in SQLAlchemy ORM when using raw SQL queries with string interpolation",
+      "severity": "High",
+      "cwe": "CWE-89",
+      "cvss_score": 8.1,
+      "possible_remediation": "Update SQLAlchemy to version 2.0.0 or later. Avoid raw SQL queries, use parameterized queries or ORM methods."
+    },
+    {
+      "cve_id": "CVE-2023-23931",
+      "library_name": "cryptography",
+      "library_version": "<41.0.0",
+      "description": "Weak cryptographic primitives in older versions of cryptography library. MD5 and SHA1 are deprecated and insecure.",
+      "severity": "High",
+      "cwe": "CWE-327",
+      "cvss_score": 7.5,
+      "possible_remediation": "Update cryptography library to version 41.0.0 or later. Use SHA-256 or stronger algorithms for hashing. Use Fernet for symmetric encryption."
+    },
+    {
+      "cve_id": "CVE-2023-45803",
+      "library_name": "urllib3",
+      "library_version": "<2.0.0",
+      "description": "Insecure TLS/SSL verification in urllib3. Default behavior allows unverified certificates in some versions.",
+      "severity": "Medium",
+      "cwe": "CWE-295",
+      "cvss_score": 5.3,
+      "possible_remediation": "Update urllib3 to version 2.0.0 or later. Enable certificate verification by default. Never disable SSL verification in production."
+    },
+    {
+      "cve_id": "CVE-2023-42465",
+      "library_name": "pymongo",
+      "library_version": "<4.5.0",
+      "description": "NoSQL injection vulnerability in PyMongo when using user input directly in queries without validation",
+      "severity": "High",
+      "cwe": "CWE-943",
+      "cvss_score": 8.1,
+      "possible_remediation": "Update PyMongo to version 4.5.0 or later. Validate and sanitize user input before database queries. Use parameterized queries."
+    },
+    {
+      "cve_id": "CVE-2023-43635",
+      "library_name": "django",
+      "library_version": "<4.2.0",
+      "description": "Path traversal vulnerability in Django file upload handling when file names are not properly sanitized",
+      "severity": "High",
+      "cwe": "CWE-22",
+      "cvss_score": 7.5,
+      "possible_remediation": "Update Django to version 4.2.0 or later. Implement proper file upload validation, sanitize file names, and restrict file types."
+    },
+    {
+      "cve_id": "CVE-2023-43636",
+      "library_name": "fastapi",
+      "library_version": "<0.100.0",
+      "description": "Open redirect vulnerability in FastAPI redirect responses when URLs are not validated",
+      "severity": "Medium",
+      "cwe": "CWE-601",
+      "cvss_score": 6.1,
+      "possible_remediation": "Update FastAPI to version 0.100.0 or later. Validate redirect URLs against an allowlist before redirecting."
+    },
+    {
+      "cve_id": "CVE-2023-44271",
+      "library_name": "pillow",
+      "library_version": "<10.0.0",
+      "description": "Buffer overflow vulnerability in PIL/Pillow image processing when handling malformed image files",
+      "severity": "High",
+      "cwe": "CWE-120",
+      "cvss_score": 7.8,
+      "possible_remediation": "Update Pillow to version 10.0.0 or later. Validate image file formats before processing. Limit image sizes."
+    },
+    {
+      "cve_id": "CVE-2023-28858",
+      "library_name": "redis",
+      "library_version": "<5.0.0",
+      "description": "Command injection vulnerability in redis-py when using eval() or execute() with untrusted user input",
+      "severity": "High",
+      "cwe": "CWE-78",
+      "cvss_score": 8.1,
+      "possible_remediation": "Update redis-py to version 5.0.0 or later. Avoid using eval() or execute() with untrusted input. Use parameterized commands."
+    },
+    {
+      "cve_id": "CWE-95",
+      "library_name": "python",
+      "library_version": "all",
+      "description": "Code injection vulnerability when using eval() or exec() with untrusted user input. Allows arbitrary code execution.",
+      "severity": "Critical",
+      "cwe": "CWE-95",
+      "cvss_score": 9.8,
+      "possible_remediation": "Never use eval() or exec() with user input. Use safe alternatives like ast.literal_eval() for simple expressions, or proper parsing libraries."
+    },
+    {
+      "cve_id": "CWE-502",
+      "library_name": "pickle",
+      "library_version": "all",
+      "description": "Deserialization vulnerability when using pickle.loads() or pickle.load() with untrusted data. Allows arbitrary code execution.",
+      "severity": "Critical",
+      "cwe": "CWE-502",
+      "cvss_score": 9.8,
+      "possible_remediation": "Never unpickle untrusted data. Use JSON, MessagePack, or other safe serialization formats. If necessary, use restricted unpicklers."
+    },
+    {
+      "cve_id": "CWE-78",
+      "library_name": "os",
+      "library_version": "all",
+      "description": "Command injection vulnerability when using os.system(), subprocess with shell=True, or os.popen() with user input.",
+      "severity": "Critical",
+      "cwe": "CWE-78",
+      "cvss_score": 9.8,
+      "possible_remediation": "Never use os.system() with user input. Use subprocess.run() with shell=False and pass commands as list. Validate all input. Use allowlists for allowed commands."
+    },
+    {
+      "cve_id": "CWE-89",
+      "library_name": "sqlite3",
+      "library_version": "all",
+      "description": "SQL injection vulnerability when constructing SQL queries with string interpolation or concatenation instead of parameterized queries.",
+      "severity": "Critical",
+      "cwe": "CWE-89",
+      "cvss_score": 9.8,
+      "possible_remediation": "Always use parameterized queries. Never use string formatting, f-strings, or concatenation for SQL. Use ? or %s placeholders with execute()."
+    },
+    {
+      "cve_id": "CWE-798",
+      "library_name": "python",
+      "library_version": "all",
+      "description": "Hardcoded credentials (passwords, API keys, secrets) in source code. Exposes sensitive information if code is leaked or shared.",
+      "severity": "High",
+      "cwe": "CWE-798",
+      "cvss_score": 7.5,
+      "possible_remediation": "Never hardcode credentials in source code. Use environment variables, secret management services (AWS Secrets Manager, HashiCorp Vault), or configuration files excluded from version control."
+    },
+    {
+      "cve_id": "CWE-22",
+      "library_name": "os",
+      "library_version": "all",
+      "description": "Path traversal vulnerability when using file operations (open(), os.remove(), shutil.copy()) with user-provided paths without validation.",
+      "severity": "High",
+      "cwe": "CWE-22",
+      "cvss_score": 7.5,
+      "possible_remediation": "Validate all file paths. Use os.path.basename() or pathlib.Path to sanitize paths. Restrict file access to specific directories. Check for directory traversal sequences (../)."
+    },
+    {
+      "cve_id": "CWE-918",
+      "library_name": "requests",
+      "library_version": "all",
+      "description": "Server-Side Request Forgery (SSRF) vulnerability when making HTTP requests with user-provided URLs without validation.",
+      "severity": "High",
+      "cwe": "CWE-918",
+      "cvss_score": 8.6,
+      "possible_remediation": "Validate all URLs before making requests. Use allowlists for allowed domains. Block internal IP ranges (127.0.0.1, 10.0.0.0/8, 192.168.0.0/16). Implement URL parsing and validation."
+    },
+    {
+      "cve_id": "CWE-117",
+      "library_name": "python",
+      "library_version": "all",
+      "description": "Log injection vulnerability when logging user input without sanitization. Can be used to forge log entries or inject malicious content.",
+      "severity": "Medium",
+      "cwe": "CWE-117",
+      "cvss_score": 5.3,
+      "possible_remediation": "Sanitize all user input before logging. Remove newlines and control characters. Use structured logging. Escape special characters in log messages."
+    },
+    {
+      "cve_id": "CWE-327",
+      "library_name": "hashlib",
+      "library_version": "all",
+      "description": "Use of weak cryptographic algorithms (MD5, SHA1) for security-sensitive operations. These algorithms are broken and insecure.",
+      "severity": "High",
+      "cwe": "CWE-327",
+      "cvss_score": 7.5,
+      "possible_remediation": "Use SHA-256 or stronger algorithms (SHA-512, bcrypt, Argon2) for hashing. Use PBKDF2 or bcrypt for password hashing. Never use MD5 or SHA1 for security purposes."
+    },
+    {
+      "cve_id": "CWE-295",
+      "library_name": "requests",
+      "library_version": "all",
+      "description": "Insecure TLS/SSL verification when using verify=False in requests. Allows man-in-the-middle attacks.",
+      "severity": "High",
+      "cwe": "CWE-295",
+      "cvss_score": 7.4,
+      "possible_remediation": "Always enable SSL certificate verification. Never use verify=False in production. If needed for development, use proper certificate validation or certificate pinning."
+    }
+  ]
+}

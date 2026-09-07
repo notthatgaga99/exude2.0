@@ -1,0 +1,175 @@
+# Kubernetes Deployment - Security misconfigurations
+# Vulnerabilities:
+# - Overly permissive service accounts
+# - Secrets in environment variables
+# - Missing resource limits
+# - Privileged containers
+# - Insecure image pulls
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-app
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: vulnerable-app
+  template:
+    metadata:
+      labels:
+        app: vulnerable-app
+    spec:
+      # Security Issue: No service account specified (uses default)
+      # Security Issue: Default service account has too many permissions
+      serviceAccountName: default
+      
+      # Security Issue: Privileged container
+      containers:
+      - name: app
+        image: vulnerable-app:latest
+        # Security Issue: Running as root
+        # Security Issue: Privileged mode enabled
+        securityContext:
+          privileged: true
+          runAsUser: 0
+          allowPrivilegeEscalation: true
+          capabilities:
+            add:
+            - SYS_ADMIN
+            - NET_ADMIN
+            - CHOWN
+            - DAC_OVERRIDE
+            - FOWNER
+            - SETUID
+            - SETGID
+        
+        # Security Issue: Secrets in environment variables
+        env:
+        - name: DATABASE_PASSWORD
+          value: "SuperSecret123!"
+        - name: API_KEY
+          value: "hardcoded-payment-key-example"
+        - name: AWS_ACCESS_KEY
+          value: "AKIAIOSFODNN7EXAMPLE"
+        - name: AWS_SECRET_KEY
+          value: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+        
+        # Security Issue: Missing resource limits
+        # Security Issue: Can consume unlimited resources
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          # Missing limits - can cause resource exhaustion
+        
+        # Security Issue: Insecure image pull
+        # Missing: Image pull policy
+        # Missing: Image signature verification
+        
+        ports:
+        - containerPort: 8080
+          protocol: TCP
+        
+        # Security Issue: Volume mounts with sensitive data
+        volumeMounts:
+        - name: secrets
+          mountPath: /etc/secrets
+          readOnly: false  # Should be read-only
+      
+      # Security Issue: Host path volumes
+      volumes:
+      - name: secrets
+        hostPath:
+          path: /etc/secrets
+          type: Directory
+      
+      # Security Issue: No pod security policies
+      # Security Issue: No network policies
+      # Security Issue: No security contexts
+
+---
+# Service - Exposes service without proper restrictions
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-app-service
+spec:
+  type: LoadBalancer  # Security Issue: Exposes to internet
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+  selector:
+    app: vulnerable-app
+  # Missing: Network policies
+  # Missing: Service mesh security
+
+---
+# ConfigMap - Contains sensitive data
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # Security Issue: Sensitive data in ConfigMap (should be in Secret)
+  database_url: "postgresql://user:password@db:5432/mydb"
+  api_endpoint: "https://api.example.com"
+  admin_email: "admin@example.com"
+  # Security Issue: ConfigMap is not encrypted at rest by default
+
+---
+# Secret - Insecurely managed
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+type: Opaque
+stringData:
+  # Security Issue: Secrets in plaintext in YAML
+  # Security Issue: Secrets in version control
+  password: "SuperSecret123!"
+  api_key: "hardcoded-payment-key-example"
+  # Security Issue: No encryption at rest
+  # Security Issue: No rotation policy
+
+---
+# ServiceAccount - Overly permissive
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app-service-account
+  namespace: default
+# Security Issue: No restrictions
+# Security Issue: Can access all resources in namespace
+# Missing: RBAC restrictions
+
+---
+# Role - Overly permissive
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: app-role
+rules:
+- apiGroups: [""]
+  resources: ["*"]
+  verbs: ["*"]  # Security Issue: All verbs allowed
+- apiGroups: ["*"]
+  resources: ["*"]
+  verbs: ["*"]  # Security Issue: All resources, all verbs
+
+---
+# RoleBinding - Binds to overly permissive role
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: app-role-binding
+subjects:
+- kind: ServiceAccount
+  name: app-service-account
+roleRef:
+  kind: Role
+  name: app-role
+  apiGroup: rbac.authorization.k8s.io
+

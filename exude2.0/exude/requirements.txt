@@ -1,0 +1,15 @@
+# Exude-specific dependencies
+# All shared dependencies are in root requirements.txt
+
+# Additional AST tools
+networkx==3.2.1
+pyvis==0.3.2
+
+
+# Additional utilities
+aiofiles==23.2.1
+
+# Dependency resolution
+packaging>=23.0
+requests>=2.31.0
+

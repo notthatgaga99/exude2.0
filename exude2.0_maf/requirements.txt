@@ -1,0 +1,32 @@
+# Exude 2.0 MAF - Microsoft Agent Framework Requirements
+
+# Core Dependencies
+langchain>=0.1.0
+langchain-community>=0.0.20
+langchain-core>=0.1.0
+httpx>=0.25.0
+pyyaml>=6.0
+
+# Microsoft Agent Framework (when available)
+# microsoft-agent-framework>=1.0.0
+# For now, using compatibility layer
+
+# Exude2.0 Core Dependencies
+networkx==3.2.1
+pyvis==0.3.2
+aiofiles==23.2.1
+packaging>=23.0
+requests>=2.31.0
+
+# Database (optional - only if using Neo4j/Milvus)
+neo4j>=5.0.0
+pymilvus>=2.3.0
+
+# ML/AI
+sentence-transformers>=2.2.0
+numpy>=1.24.0
+
+# Utilities
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+

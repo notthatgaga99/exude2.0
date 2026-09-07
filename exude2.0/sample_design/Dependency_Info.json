@@ -1,0 +1,72 @@
+{
+  "dependencies": [
+    {
+      "library_name": "requests",
+      "dependent_library": "urllib3",
+      "required_version": ">=1.26.0",
+      "description": "requests library depends on urllib3 for HTTP client functionality"
+    },
+    {
+      "library_name": "flask",
+      "dependent_library": "werkzeug",
+      "required_version": ">=2.3.0",
+      "description": "Flask depends on Werkzeug for WSGI utilities and HTTP handling"
+    },
+    {
+      "library_name": "flask",
+      "dependent_library": "jinja2",
+      "required_version": ">=3.0.0",
+      "description": "Flask depends on Jinja2 for template rendering"
+    },
+    {
+      "library_name": "sqlalchemy",
+      "dependent_library": "greenlet",
+      "required_version": ">=0.4.17",
+      "description": "SQLAlchemy uses greenlet for async functionality"
+    },
+    {
+      "library_name": "cryptography",
+      "dependent_library": "cffi",
+      "required_version": ">=1.12",
+      "description": "cryptography library depends on cffi for C bindings"
+    },
+    {
+      "library_name": "fastapi",
+      "dependent_library": "pydantic",
+      "required_version": ">=1.10.0",
+      "description": "FastAPI depends on Pydantic for data validation"
+    },
+    {
+      "library_name": "fastapi",
+      "dependent_library": "starlette",
+      "required_version": ">=0.27.0",
+      "description": "FastAPI depends on Starlette for ASGI framework"
+    },
+    {
+      "library_name": "django",
+      "dependent_library": "asgiref",
+      "required_version": ">=3.6.0",
+      "description": "Django depends on asgiref for ASGI support"
+    },
+    {
+      "library_name": "pymongo",
+      "dependent_library": "dnspython",
+      "required_version": ">=1.16.0",
+      "description": "PyMongo depends on dnspython for MongoDB connection string parsing"
+    },
+    {
+      "library_name": "pillow",
+      "dependent_library": "packaging",
+      "required_version": ">=20.0",
+      "description": "Pillow depends on packaging for version handling"
+    }
+  ]
+}
+
+
+
+
+
+
+
+

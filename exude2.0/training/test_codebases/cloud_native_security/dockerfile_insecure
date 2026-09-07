@@ -1,0 +1,48 @@
+# Dockerfile with multiple security vulnerabilities
+# Vulnerabilities:
+# - Running as root
+# - Using latest/base images
+# - Exposed secrets
+# - Missing security updates
+# - Insecure base image
+
+# Security Issue: Using latest tag (unpredictable)
+FROM python:latest
+
+# Security Issue: Running as root user
+USER root
+
+# Security Issue: Exposed secrets in build args
+ARG DATABASE_PASSWORD=SuperSecret123!
+ARG API_KEY=hardcoded-payment-key-example
+
+# Security Issue: Secrets in environment variables
+ENV DATABASE_PASSWORD=SuperSecret123!
+ENV API_KEY=hardcoded-payment-key-example
+ENV AWS_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE
+ENV AWS_SECRET_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+# Security Issue: Installing packages as root
+RUN pip install --no-cache-dir flask requests sqlalchemy
+
+# Security Issue: Copying all files (including secrets)
+COPY . /app
+
+# Security Issue: Exposing all ports
+EXPOSE 8080 8081 8082
+
+# Security Issue: Running as root
+# Security Issue: No health checks
+# Security Issue: No resource limits
+CMD ["python", "/app/app.py"]
+
+# Security Issues:
+# - No multi-stage build
+# - No image scanning
+# - No signature verification
+# - No security updates
+# - No minimal base image
+# - No non-root user
+# - No read-only filesystem
+# - No security labels
+

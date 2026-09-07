@@ -1,0 +1,102 @@
+{
+  "library_functions": [
+    {
+      "library_name": "requests",
+      "function": "requests.get()",
+      "purpose": "Send HTTP GET request. Can be vulnerable to SSRF if URL is user-controlled.",
+      "security_notes": "Always validate URLs before making requests. Use allowlists for internal network access."
+    },
+    {
+      "library_name": "requests",
+      "function": "requests.post()",
+      "purpose": "Send HTTP POST request. Can expose sensitive data in logs if not properly configured.",
+      "security_notes": "Avoid logging request bodies containing sensitive information. Use HTTPS for all requests."
+    },
+    {
+      "library_name": "flask",
+      "function": "flask.render_template()",
+      "purpose": "Render Jinja2 templates. Vulnerable to XSS if user input is not escaped.",
+      "security_notes": "Always use Jinja2's auto-escaping or manually escape user input. Use |safe filter only when necessary."
+    },
+    {
+      "library_name": "sqlalchemy",
+      "function": "sqlalchemy.text()",
+      "purpose": "Execute raw SQL queries. Vulnerable to SQL injection if user input is concatenated.",
+      "security_notes": "Avoid raw SQL queries. Use parameterized queries or ORM methods. Never concatenate user input into SQL."
+    },
+    {
+      "library_name": "cryptography",
+      "function": "cryptography.fernet.Fernet()",
+      "purpose": "Symmetric encryption using Fernet. Secure when properly configured.",
+      "security_notes": "Store encryption keys securely. Use environment variables or key management services. Rotate keys regularly."
+    },
+    {
+      "library_name": "cryptography",
+      "function": "cryptography.hazmat.primitives.hashes.MD5()",
+      "purpose": "MD5 hashing algorithm. Deprecated and insecure for cryptographic purposes.",
+      "security_notes": "Do not use MD5 for security-sensitive operations. Use SHA-256 or stronger algorithms."
+    },
+    {
+      "library_name": "urllib3",
+      "function": "urllib3.disable_warnings()",
+      "purpose": "Disable SSL warnings. Can hide security issues if misused.",
+      "security_notes": "Never disable SSL certificate verification in production. Always verify certificates."
+    },
+    {
+      "library_name": "pymongo",
+      "function": "pymongo.collection.find()",
+      "purpose": "Query MongoDB collections. Vulnerable to NoSQL injection if user input is not validated.",
+      "security_notes": "Validate and sanitize user input. Use parameterized queries. Avoid using eval() with user input."
+    },
+    {
+      "library_name": "django",
+      "function": "django.views.static.serve()",
+      "purpose": "Serve static files. Can be vulnerable to path traversal if not properly configured.",
+      "security_notes": "In production, use web server (nginx, Apache) for static files. Validate file paths."
+    },
+    {
+      "library_name": "fastapi",
+      "function": "fastapi.responses.RedirectResponse()",
+      "purpose": "Create redirect responses. Vulnerable to open redirect if URL is not validated.",
+      "security_notes": "Validate redirect URLs. Use allowlists for allowed redirect destinations."
+    },
+    {
+      "library_name": "pillow",
+      "function": "PIL.Image.open()",
+      "purpose": "Open and process image files. Vulnerable to buffer overflow with malicious images.",
+      "security_notes": "Validate image file formats. Limit image sizes. Use recent versions of Pillow."
+    },
+    {
+      "library_name": "redis",
+      "function": "redis.client.eval()",
+      "purpose": "Execute Lua scripts on Redis server. Vulnerable to command injection if user input is used.",
+      "security_notes": "Avoid using eval() with untrusted input. Use parameterized scripts. Validate all input."
+    },
+    {
+      "library_name": "os",
+      "function": "os.system()",
+      "purpose": "Execute system commands. Extremely dangerous if user input is involved.",
+      "security_notes": "Never use os.system() with user input. Use subprocess with proper parameterization. Consider alternatives."
+    },
+    {
+      "library_name": "subprocess",
+      "function": "subprocess.run()",
+      "purpose": "Execute subprocess commands. Safer than os.system() but still requires care.",
+      "security_notes": "Always use shell=False. Pass command as list. Validate all input. Use timeout parameter."
+    },
+    {
+      "library_name": "pickle",
+      "function": "pickle.loads()",
+      "purpose": "Deserialize Python objects. Vulnerable to arbitrary code execution.",
+      "security_notes": "Never unpickle untrusted data. Use json or other safe serialization formats. If necessary, use restricted unpicklers."
+    }
+  ]
+}
+
+
+
+
+
+
+
+

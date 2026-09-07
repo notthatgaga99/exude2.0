@@ -1,0 +1,309 @@
+// ============================================================================
+// READY-TO-USE KQL QUERIES FOR ENVIRONMENT SCAN
+// ============================================================================
+// Copy and paste these queries into Azure Log Analytics Query Editor
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// QUERY 1: List All Available Tables
+// ----------------------------------------------------------------------------
+// Purpose: Discover all log tables in your workspace
+// Usage: Run this first to see what tables you have
+// ----------------------------------------------------------------------------
+
+union *
+| getschema
+| distinct TableName
+| order by TableName asc
+
+// ----------------------------------------------------------------------------
+// QUERY 2: Sample SigninLogs (Authentication)
+// ----------------------------------------------------------------------------
+// Purpose: Get recent sign-in attempts, including failures
+// Security Value: CRITICAL
+// ----------------------------------------------------------------------------
+
+SigninLogs
+| where TimeGenerated > ago(7d)
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    UserPrincipalName,
+    AppDisplayName,
+    IPAddress,
+    ResultType,
+    ResultDescription,
+    Location,
+    DeviceDetail,
+    RiskLevelDuringSignIn
+
+// ----------------------------------------------------------------------------
+// QUERY 3: Sample SecurityAlert (Security Alerts)
+// ----------------------------------------------------------------------------
+// Purpose: Get active security alerts and threats
+// Security Value: CRITICAL
+// ----------------------------------------------------------------------------
+
+SecurityAlert
+| where TimeGenerated > ago(7d)
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    AlertName,
+    AlertDisplayName,
+    Severity,
+    Description,
+    CompromisedEntity,
+    VendorName,
+    ResourceId
+
+// ----------------------------------------------------------------------------
+// QUERY 4: Sample ApplicationGatewayFirewallLog (WAF Blocks)
+// ----------------------------------------------------------------------------
+// Purpose: Get WAF blocked attacks
+// Security Value: CRITICAL
+// ----------------------------------------------------------------------------
+
+ApplicationGatewayFirewallLog
+| where TimeGenerated > ago(7d)
+| where Properties.action == "Blocked"
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    ClientIP = Properties.clientIP,
+    RequestUri = Properties.requestUri,
+    RuleId = Properties.ruleId,
+    RuleGroup = Properties.ruleGroup,
+    Message = Properties.message,
+    Action = Properties.action
+
+// ----------------------------------------------------------------------------
+// QUERY 5: Sample ApplicationGatewayAccessLog (Web Traffic)
+// ----------------------------------------------------------------------------
+// Purpose: Get web application access patterns
+// Security Value: HIGH
+// ----------------------------------------------------------------------------
+
+ApplicationGatewayAccessLog
+| where TimeGenerated > ago(7d)
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    ClientIP = Properties.clientIP,
+    RequestUri = Properties.requestUri,
+    HttpMethod = Properties.httpMethod,
+    ResponseCode = Properties.responseCode,
+    TimeTaken = Properties.timeTaken,
+    UserAgent = Properties.userAgent
+
+// ----------------------------------------------------------------------------
+// QUERY 6: Sample AuditLogs (Access Control)
+// ----------------------------------------------------------------------------
+// Purpose: Get administrative actions and permission changes
+// Security Value: CRITICAL
+// ----------------------------------------------------------------------------
+
+AuditLogs
+| where TimeGenerated > ago(7d)
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    OperationName,
+    ActivityDisplayName,
+    InitiatedBy = tostring(InitiatedBy.userPrincipalName),
+    Result,
+    TargetResources,
+    ResourceId
+
+// ----------------------------------------------------------------------------
+// QUERY 7: Sample AZFWThreatIntel (Threat Intelligence)
+// ----------------------------------------------------------------------------
+// Purpose: Get known malicious IP blocks
+// Security Value: CRITICAL
+// ----------------------------------------------------------------------------
+
+AZFWThreatIntel
+| where TimeGenerated > ago(7d)
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    SourceIP,
+    DestinationIP,
+    ThreatID,
+    Description,
+    Action
+
+// ----------------------------------------------------------------------------
+// QUERY 8: Sample SecurityEvent (Windows Security)
+// ----------------------------------------------------------------------------
+// Purpose: Get Windows security events
+// Security Value: CRITICAL
+// ----------------------------------------------------------------------------
+
+SecurityEvent
+| where TimeGenerated > ago(7d)
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    Computer,
+    EventID,
+    Account,
+    Activity,
+    LogonType,
+    IpAddress
+
+// ----------------------------------------------------------------------------
+// QUERY 9: Sample SQLSecurityAuditEvents (Database Security)
+// ----------------------------------------------------------------------------
+// Purpose: Get SQL database security events
+// Security Value: CRITICAL
+// ----------------------------------------------------------------------------
+
+SQLSecurityAuditEvents
+| where TimeGenerated > ago(7d)
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    server_principal_name,
+    database_name,
+    statement,
+    succeeded,
+    client_ip,
+    application_name
+
+// ----------------------------------------------------------------------------
+// QUERY 10: Sample AzureActivity (Resource Changes)
+// ----------------------------------------------------------------------------
+// Purpose: Get Azure resource activity
+// Security Value: HIGH
+// ----------------------------------------------------------------------------
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| take 200
+| order by TimeGenerated desc
+| project 
+    TimeGenerated,
+    OperationName,
+    Caller,
+    ResourceId,
+    Status,
+    ActivityStatus,
+    ResourceGroup
+
+// ----------------------------------------------------------------------------
+// QUERY 11: Failed Login Attempts Summary
+// ----------------------------------------------------------------------------
+// Purpose: Identify potential brute force attacks
+// Security Value: HIGH
+// ----------------------------------------------------------------------------
+
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where ResultType != "0"  // 0 = Success
+| summarize 
+    FailedAttempts = count(),
+    UniqueUsers = dcount(UserPrincipalName),
+    UniqueIPs = dcount(IPAddress),
+    LatestAttempt = max(TimeGenerated)
+    by IPAddress, bin(TimeGenerated, 1h)
+| where FailedAttempts > 5
+| order by FailedAttempts desc
+
+// ----------------------------------------------------------------------------
+// QUERY 12: WAF Attack Types Summary
+// ----------------------------------------------------------------------------
+// Purpose: Categorize blocked attacks
+// Security Value: HIGH
+// ----------------------------------------------------------------------------
+
+ApplicationGatewayFirewallLog
+| where TimeGenerated > ago(7d)
+| where Properties.action == "Blocked"
+| extend AttackType = case(
+    startswith(Properties.ruleId, "942"), "SQL_INJECTION",
+    startswith(Properties.ruleId, "941"), "XSS",
+    startswith(Properties.ruleId, "932"), "RCE",
+    startswith(Properties.ruleId, "930"), "LFI",
+    startswith(Properties.ruleId, "931"), "RFI",
+    "OTHER"
+)
+| summarize 
+    BlockCount = count(),
+    UniqueIPs = dcount(Properties.clientIP),
+    LatestBlock = max(TimeGenerated)
+    by AttackType, Properties.ruleGroup
+| order by BlockCount desc
+
+// ----------------------------------------------------------------------------
+// QUERY 13: Top Attackers by IP
+// ----------------------------------------------------------------------------
+// Purpose: Identify most active attackers
+// Security Value: HIGH
+// ----------------------------------------------------------------------------
+
+ApplicationGatewayFirewallLog
+| where TimeGenerated > ago(7d)
+| where Properties.action == "Blocked"
+| summarize 
+    AttackCount = count(),
+    UniqueRules = dcount(Properties.ruleId),
+    LatestAttack = max(TimeGenerated)
+    by AttackerIP = Properties.clientIP
+| order by AttackCount desc
+| take 20
+
+// ----------------------------------------------------------------------------
+// QUERY 14: Security Alerts by Severity
+// ----------------------------------------------------------------------------
+// Purpose: Prioritize security alerts
+// Security Value: HIGH
+// ----------------------------------------------------------------------------
+
+SecurityAlert
+| where TimeGenerated > ago(7d)
+| summarize 
+    AlertCount = count(),
+    LatestAlert = max(TimeGenerated)
+    by Severity, AlertName
+| order by 
+    case(Severity == "High", 1, Severity == "Medium", 2, Severity == "Low", 3, 4),
+    AlertCount desc
+
+// ----------------------------------------------------------------------------
+// QUERY 15: Threat Intelligence Summary
+// ----------------------------------------------------------------------------
+// Purpose: Summary of known malicious IPs
+// Security Value: HIGH
+// ----------------------------------------------------------------------------
+
+AZFWThreatIntel
+| where TimeGenerated > ago(7d)
+| summarize 
+    ThreatCount = count(),
+    UniqueThreats = dcount(ThreatID),
+    LatestThreat = max(TimeGenerated)
+    by SourceIP
+| order by ThreatCount desc
+| take 20
+
+// ----------------------------------------------------------------------------
+// EXPORT INSTRUCTIONS
+// ----------------------------------------------------------------------------
+// 1. Run each query in Azure Log Analytics Query Editor
+// 2. Click "Export" → "Download as CSV" or "Download as JSON"
+// 3. Save files with descriptive names (e.g., "SigninLogs_sample.csv")
+// 4. Place all exports in a folder (e.g., "log_exports/")
+// 5. Run the analysis script to process them
+// ----------------------------------------------------------------------------
+
+
+

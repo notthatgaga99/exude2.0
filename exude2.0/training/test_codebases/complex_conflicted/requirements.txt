@@ -1,0 +1,7 @@
+flask==2.0.0
+sqlite3==3.8.0
+requests==2.25.0
+hashlib==3.9.0
+# VULN: Outdated Flask version
+# VULN: sqlite3 version conflict
+# VULN: requests has known CVEs

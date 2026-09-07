@@ -1,0 +1,9 @@
+# Vulnerable dependencies for testing
+flask==1.1.1  # Has known CVEs
+requests==2.20.0  # Has known CVEs
+pyyaml==3.13  # Has known CVEs
+pycrypto==2.6.1  # Deprecated, has vulnerabilities
+
+
+
+

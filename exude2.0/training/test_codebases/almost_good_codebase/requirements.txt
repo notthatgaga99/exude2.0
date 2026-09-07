@@ -1,0 +1,9 @@
+Flask==2.3.0
+bcrypt==4.0.0
+sqlite3
+hmac
+hashlib
+functools
+re
+time
+
