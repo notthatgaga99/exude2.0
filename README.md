@@ -19,11 +19,13 @@ That is the 2026 AppSec stack: reachability, known exploitation, and exploit lik
 - **Agent risks.** Review findings for OWASP LLM Top 10 2026: prompt injection (LLM01), excessive agency (LLM03), and model output reaching `eval` or a shell (LLM10). These are reviews, not confirmed exploits.
 
 ```python
-from exude.posture import build_posture
+from exude.scan import scan
 
-report = build_posture("./your_codebase", requirements_path="./requirements.txt")
+report = scan("./your_codebase")
 print(report["summary"])
 ```
+
+`POST /scan` returns that same `summary` and the action on each finding. The model-backed analysis stays optional (`include_llm_analysis=true`). A scan does not wait on it.
 
 Attach intel on a finding when you have it: `kev=True` and `epss=0.0-1.0`. The report will not invent those numbers.
 

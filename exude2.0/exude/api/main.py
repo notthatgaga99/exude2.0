@@ -77,6 +77,8 @@ class ScanRequest(BaseModel):
 class ScanResponse(BaseModel):
     """Scan response model."""
     status: str
+    summary: Optional[Dict[str, int]] = None
+    findings: Optional[List[Dict[str, Any]]] = None
     ast_representation: Optional[Dict[str, Any]] = None
     static_findings: Optional[List[Dict[str, Any]]] = None
     llm_analysis: Optional[Dict[str, Any]] = None
@@ -246,10 +248,8 @@ async def scan_codebase(
                 response["message"] = f"Static checks failed: {str(e)}"
                 response["static_findings"] = []
         
-        # Unified MAF Analysis (primary path)
-        # Optimized processing is INTEGRATED into MAF workflow, not a fallback
-        # RAG is multi-layered: Multi-Vector RAG (base) → Anti-Hallucination RAG (layer on top)
-        if include_llm_analysis or include_ast or include_static_checks:
+        # Optional model-backed analysis. The posture scan below does not need it.
+        if include_llm_analysis:
             try:
                 # Use unified MAF scan handler (primary path)
                 try:
@@ -308,7 +308,14 @@ async def scan_codebase(
             except Exception as e:
                 logger.error(f"Error in LLM analysis: {e}")
                 response["message"] = f"LLM analysis failed: {str(e)}"
-        
+
+        from exude.scan import scan
+        posture = scan(extract_path)
+        response["summary"] = posture["summary"]
+        response["findings"] = posture["findings"]
+        response["status"] = "success"
+        response["message"] = "Scan completed successfully"
+
         return ScanResponse(**response)
     
     except HTTPException:
