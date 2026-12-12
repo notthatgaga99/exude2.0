@@ -1,17 +1,31 @@
 # Exude 2.0
 
-AI-powered security analysis for codebases: find what is actually exploitable, then suggest fixes you can ship.
+Security analysis that decides what to fix, instead of dumping every match.
 
-Exude parses Python with an AST, follows source-to-sink data flow (optionally in **Neo4j**), grades findings by exploitability, and retrieves CVE/dependency context from **Milvus**. Remediation text comes from a local **Ollama** model (`llama3.1:8b` by default).
+Exude parses Python, follows source-to-sink data flow, and grades whether a finding is actually exploitable. A second layer turns that into an action: **act now**, **patch this sprint**, **track**, or **drop**. The action uses reachability from the grader. CISA KEV and EPSS are applied only when you attach them. Missing intel is labeled `not_attached`. It is not treated as "safe".
 
-This repo has **two versions of the same product**:
+That is the 2026 AppSec stack: reachability, known exploitation, and exploit likelihood. CVSS alone is not a queue.
 
 | Folder | What it is |
 |---|---|
-| `exude2.0/` | Pipeline: AST, taint/data-flow, exploitability grading, RAG, learning |
-| `exude2.0_maf/` | Same engines as a multi-agent workflow (scan → grade → deps → fuse) |
+| `exude2.0/` | Pipeline: AST, taint, exploitability, RAG, posture report |
+| `exude2.0_maf/` | Same engines as a multi-agent workflow (scan, grade, dependencies, fuse) |
 
-The MAF tree reuses Neo4j, Milvus, and the scanners in `exude2.0/`. Keep both folders together.
+## What the posture report adds
+
+- **Prioritization.** Reachable exploitable sinks are this-sprint work. A KEV hit on a live path is act-now. An unreachable CVE stays on the backlog.
+- **Taxonomy.** Findings map to CWE, CAPEC, and ATT&CK only when the mapping is real. Unknown types stay unmapped.
+- **Supply chain.** Requirements are checked for typosquats and slopsquats (names one or two edits from a popular package), unpinned deps, and non-default indexes. Direct deps are written as a CycloneDX 1.6 SBOM. Transitive deps are not pretended.
+- **Agent risks.** Review findings for OWASP LLM Top 10 2026: prompt injection (LLM01), excessive agency (LLM03), and model output reaching `eval` or a shell (LLM10). These are reviews, not confirmed exploits.
+
+```python
+from exude.posture import build_posture
+
+report = build_posture("./your_codebase", requirements_path="./requirements.txt")
+print(report["summary"])
+```
+
+Attach intel on a finding when you have it: `kev=True` and `epss=0.0-1.0`. The report will not invent those numbers.
 
 ## Setup
 
@@ -22,24 +36,11 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Run Ollama locally. Optional: Neo4j and Milvus for graph + vector features.
+Ollama is the default model (`llama3.1:8b`). Neo4j and Milvus are optional.
 
-Pipeline scan:
-
-```python
-from exude.integrated_learning_analyzer import IntegratedLearningAnalyzer
-
-analyzer = IntegratedLearningAnalyzer()
-results = analyzer.analyze_codebase("./your_codebase")
+```bash
+cd exude2.0
+python -m unittest exude.tests.test_posture -v
 ```
 
-MAF scan:
-
-```python
-from exude_maf.agent_framework.analyzer import ExudeMAFAnalyzer
-
-analyzer = ExudeMAFAnalyzer()
-result = analyzer.analyze_codebase("./your_codebase")
-```
-
-Companion project: [phantom](https://github.com/notthatgaga99/phantom) (false-positive reduction with XGBoost + SHAP).
+Companion project: [phantom](https://github.com/notthatgaga99/phantom), for alert triage that does not auto-close high-severity findings.
