@@ -1,0 +1,11 @@
+{
+  "paths": [
+    {
+      "shape": "agent_tool_chain",
+      "entry": "app.py:2",
+      "target": "app.py:4",
+      "status": "affected"
+    }
+  ],
+  "must_not_flag": []
+}

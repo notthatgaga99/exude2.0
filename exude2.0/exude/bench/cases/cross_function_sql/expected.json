@@ -1,0 +1,11 @@
+{
+  "paths": [
+    {
+      "shape": "cross_function_sql",
+      "entry": "app.py:2",
+      "target": "app.py:7",
+      "status": "affected"
+    }
+  ],
+  "must_not_flag": []
+}

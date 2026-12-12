@@ -1,0 +1,11 @@
+{
+  "paths": [
+    {
+      "shape": "missing_authz",
+      "entry": "app.py:2",
+      "target": "app.py:3",
+      "status": "affected"
+    }
+  ],
+  "must_not_flag": []
+}

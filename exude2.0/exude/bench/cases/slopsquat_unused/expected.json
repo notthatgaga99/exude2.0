@@ -1,0 +1,4 @@
+{
+  "paths": [],
+  "must_not_flag": ["requirements.txt:1"]
+}

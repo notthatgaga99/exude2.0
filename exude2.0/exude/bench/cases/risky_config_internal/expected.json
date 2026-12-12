@@ -1,0 +1,4 @@
+{
+  "paths": [],
+  "must_not_flag": ["settings.py:1", "docker-compose.yml:5"]
+}

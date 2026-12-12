@@ -1,0 +1,5 @@
+services:
+  web:
+    image: app:local
+    expose:
+      - "8080"

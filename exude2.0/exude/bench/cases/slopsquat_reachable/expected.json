@@ -1,0 +1,11 @@
+{
+  "paths": [
+    {
+      "shape": "slopsquat_reachable",
+      "entry": "requirements.txt:1",
+      "target": "app.py:6",
+      "status": "affected"
+    }
+  ],
+  "must_not_flag": []
+}

@@ -1,0 +1,11 @@
+{
+  "paths": [
+    {
+      "shape": "risky_config_exposed",
+      "entry": "settings.py:1",
+      "target": "docker-compose.yml:5",
+      "status": "affected"
+    }
+  ],
+  "must_not_flag": []
+}
