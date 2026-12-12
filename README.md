@@ -51,6 +51,15 @@ cp .env.example .env
 
 Ollama is the default model (`llama3.1:8b`).
 
+To run the same images on another machine, copy `.env.example` to `.env` and start Compose. `.env` holds keys and passwords. `.docker/` holds the Ollama weights and any image you export. Both are ignored by git and by the image build, so they stay on that machine.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Ollama is on port 11434. The API is on port 8000. Set `API_KEY` in `.env` before that port is reachable by anyone else. A scan on the host, without Compose, still uses `http://localhost:11434`.
+
 ```bash
 cd exude2.0
 python -m unittest exude.tests.test_posture exude.tests.test_scan exude.tests.test_hostile exude.tests.test_bench exude.tests.test_graph -v

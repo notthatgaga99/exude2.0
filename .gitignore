@@ -16,12 +16,19 @@ env/
 dist/
 build/
 
-# Secrets
+# Secrets. Copy .env.example to .env on each machine.
 .env
 .env.local
 .env.*.local
 *.pem
 *.key
+*.pfx
+credentials.json
+secrets.json
+
+# Local Docker data. Compose and the Dockerfile stay in git.
+# This holds Ollama weights and any image you save with docker save.
+.docker/
 
 # IDE / OS
 .vscode/

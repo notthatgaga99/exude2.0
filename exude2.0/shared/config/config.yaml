@@ -24,7 +24,7 @@ graph_db:
   provider: "neo4j"
   uri: "bolt://localhost:7687"
   user: "neo4j"
-  password: "password"
+  password: ""
   database: "neo4j"
 
 postgresql:
@@ -32,7 +32,7 @@ postgresql:
   port: 5432
   database: "genai_poc"
   user: "postgres"
-  password: "postgres"
+  password: ""
 
 api:
   host: "0.0.0.0"

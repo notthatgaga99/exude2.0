@@ -1,0 +1,41 @@
+# Build context exclusions. Same secrets the git remote refuses.
+.git
+.github
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials.json
+secrets.json
+
+# Local image data and weights. Never bake these into a layer.
+.docker
+**/.docker
+
+# Environments, caches, dumps
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+.cache
+.pytest_cache
+.mypy_cache
+.coverage
+htmlcov
+logs
+eval
+output
+**/*scan_results.json
+**/*test_results.json
+**/queries_results.json
+**/queries_log.txt
+**/learning_data
+**/*.joblib
+**/*.pkl
+**/*.h5
+**/*.onnx
+**/*.log
+**/*.sqlite
+**/*.db
