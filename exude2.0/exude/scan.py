@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from exude.posture import build_posture
+from exude.posture.files import python_files
 from holistic_security.exploitability_grader import VulnerabilityGrader
 
 
@@ -26,12 +27,7 @@ def scan(path: str) -> Dict[str, Any]:
 
 
 def _py_files(path: Path) -> List[Path]:
-    if path.is_file() and path.suffix == ".py":
-        return [path]
-    return [
-        item for item in path.rglob("*.py")
-        if "__pycache__" not in item.parts and "site-packages" not in item.parts
-    ]
+    return list(python_files(path))
 
 
 def _sql_candidates(root: str) -> List[Dict[str, Any]]:

@@ -13,6 +13,8 @@ import ast
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .files import python_files
+
 _LLM_HINTS = ("ollama", "openai", "langchain", "llm", "chat", "prompt")
 _USER_HINTS = ("request", "input", "argv", "form", "query", "payload", "user")
 _EXEC_FUNCS = {"eval", "exec"}
@@ -131,10 +133,7 @@ def scan_agent_risks(root: str) -> List[Dict[str, Any]]:
     """Scan Python files under root for agentic review findings."""
     findings: List[Dict[str, Any]] = []
     base = Path(root)
-    if base.is_file() and base.suffix == ".py":
-        files = [base]
-    else:
-        files = [p for p in base.rglob("*.py") if "site-packages" not in p.parts and "__pycache__" not in p.parts]
+    files = list(python_files(base)) if base.exists() else []
     for path in files:
         try:
             source = path.read_text(encoding="utf-8")

@@ -30,6 +30,13 @@ _RULES = (
         "name": "Path traversal",
     },
     {
+        "match": ("obfuscated",),
+        "cwe": "CWE-506",
+        "capec": None,
+        "attack": "T1059",
+        "name": "Embedded malicious code",
+    },
+    {
         "match": ("eval", "exec", "code_injection"),
         "cwe": "CWE-95",
         "capec": "CAPEC-242",

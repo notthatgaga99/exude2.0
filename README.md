@@ -17,6 +17,7 @@ That is the 2026 AppSec stack: reachability, known exploitation, and exploit lik
 - **Taxonomy.** Findings map to CWE, CAPEC, and ATT&CK only when the mapping is real. Unknown types stay unmapped.
 - **Supply chain.** Requirements are checked for typosquats and slopsquats (names one or two edits from a popular package), unpinned deps, and non-default indexes. Direct deps are written as a CycloneDX 1.6 SBOM. Transitive deps are not pretended.
 - **Agent risks.** Review findings for OWASP LLM Top 10 2026: prompt injection (LLM01), excessive agency (LLM03), and model output reaching `eval` or a shell (LLM10). These are reviews, not confirmed exploits.
+- **Hostile code.** A shape check, not a malware model: decoded or downloaded bytes passed to `exec`, `eval`, or a shell. Generated malware changes the bytes. That shape stays. Vendor folders and files over 1MB are skipped, and no model is called per file.
 
 ```python
 from exude.scan import scan

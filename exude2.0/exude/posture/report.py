@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .agent_risks import scan_agent_risks
+from .hostile import scan_hostile
 from .prioritize import prioritize_finding
 from .sbom import cyclonedx_from_requirements
 from .supply_chain import scan_requirements
@@ -32,6 +33,7 @@ def build_posture(
     are added here. KEV and EPSS stay empty unless a finding already has them.
     """
     code_findings = list(findings or [])
+    code_findings.extend(scan_hostile(codebase_path))
     code_findings.extend(scan_agent_risks(codebase_path))
 
     manifest_findings: List[Dict[str, Any]] = []
@@ -60,5 +62,6 @@ def build_posture(
             "Actions use reachability plus optional KEV/EPSS. Missing intel is labeled not_attached.",
             "Agent findings are reviews against OWASP LLM Top 10 2026, not confirmed exploits.",
             "The SBOM lists direct requirements only.",
+            "Hostile-code findings are a shape check: decoded or downloaded bytes passed to exec, eval, or a shell. No model is called.",
         ],
     }
