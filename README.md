@@ -12,7 +12,10 @@ Exude reads a codebase and returns a short queue of actions: **act now**, **patc
 - **Supply chain.** Requirements are checked for typosquats and slopsquats, unpinned dependencies, and non-default package indexes. Direct dependencies are written as a CycloneDX 1.6 SBOM.
 - **AI application risks.** Review findings for OWASP LLM Top 10 2026: prompt injection (LLM01), excessive agency (LLM03), and model output reaching `eval` or a shell (LLM10). These are reviews, not confirmed exploits.
 - **Hostile code.** Decoded or downloaded bytes passed to `exec`, `eval`, or a shell. Generated malware changes its bytes. That shape stays the same.
-- **Scale.** Vendor folders and files over 1 MB are skipped. No model is called per file. Neo4j, Milvus, and the model are optional.
+- **Cross-plane paths.** Code, config, declared infrastructure, and package manifests are one graph. A path is a flaw when outside input reaches a sensitive call and the guard is missing, or when a risky config sits on a published service. Five shapes are queried: an unguarded sink, a record loaded by id with no owner check, a risky config on an exposed service, a prompt whose reply reaches a tool, and a vulnerable component that a call actually uses.
+- **Grounded inference.** A local model may judge a path, and it may cite only nodes on that path. Any other answer is rejected and the path stays `under_investigation`. With no model, that is the status, and the fix hint is the action. Exposure is `confirmed` when a file publishes the service and `assumed` when the tree declares no platform at all.
+- **Interchange.** Paths are returned as SARIF 2.1 and, where a weakness id is known, as OpenVEX. Direct dependencies are still a CycloneDX 1.6 SBOM.
+- **Scale.** Vendor folders and files over 1 MB are skipped. No model is called per file. At most 25 paths are sent to a model. Neo4j, Milvus, and the model are optional.
 
 ```python
 from exude.scan import scan
@@ -35,9 +38,7 @@ Attach intel on a finding when you have it: `kev=True` and `epss=0.0-1.0`.
 
 ## Direction
 
-One direction, built only when a labeled benchmark shows it finds more real flaws without more noise:
-
-A security graph across code, configuration, declared infrastructure, and the routes users reach. The flaws it targets are the ones no single line shows, such as a record loaded by id with no owner check, or a debug flag on a service that is published. A local model judges each graph path. Its answer may cite only nodes on that path, and anything else is rejected. Results go out as SARIF and OpenVEX.
+The graph above is the product. A labeled benchmark of twelve cases decides whether a change ships: it has to find more of the planted flaws without flagging the guarded twins. A second language is added only after that benchmark has four cases in the language. JavaScript, Go, and Java are not in the tree yet, so there is no second frontend.
 
 ## Setup
 

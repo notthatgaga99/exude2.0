@@ -71,7 +71,30 @@ def score_case(report: Dict[str, Any], expected: Dict[str, Any], case_dir: Path)
         )
         if shape not in counts:
             counts[shape] = {"tp": 0, "fp": 0, "fn": 0}
-        counts[shape]["tp" if hit else "fn"] += 1
+        if hit:
+            counts[shape]["tp"] += 1
+            path["_hit"] = True
+        else:
+            counts[shape]["fn"] += 1
+
+    for graph_path in report.get("paths") or []:
+        bench = graph_path.get("benchmark_shape") or graph_path.get("shape")
+        entry = graph_path.get("entry")
+        target = graph_path.get("target")
+        if entry in blocked or target in blocked:
+            counts.setdefault(bench, {"tp": 0, "fp": 0, "fn": 0})
+            counts[bench]["fp"] += 1
+            continue
+        for path in paths:
+            if path.get("_hit"):
+                continue
+            if path.get("shape") != bench:
+                continue
+            if path.get("entry") == entry and path.get("target") == target:
+                counts[path["shape"]]["fn"] -= 1
+                counts[path["shape"]]["tp"] += 1
+                path["_hit"] = True
+                break
 
     for finding, loc in located:
         if loc not in blocked:

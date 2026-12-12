@@ -99,6 +99,7 @@ class CorpusTests(unittest.TestCase):
 
     def test_benchmark_runs(self):
         result = run_benchmark()
-        self.assertIn("summary", result)
-        self.assertGreaterEqual(result["summary"]["fn"], 1)
+        self.assertEqual(result["summary"]["fn"], 0)
+        self.assertLessEqual(result["summary"]["fp"], 3)
+        self.assertGreaterEqual(result["summary"]["tp"], 6)
         json.dumps(result)

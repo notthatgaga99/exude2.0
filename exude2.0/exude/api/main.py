@@ -79,6 +79,7 @@ class ScanResponse(BaseModel):
     status: str
     summary: Optional[Dict[str, int]] = None
     findings: Optional[List[Dict[str, Any]]] = None
+    paths: Optional[List[Dict[str, Any]]] = None
     ast_representation: Optional[Dict[str, Any]] = None
     static_findings: Optional[List[Dict[str, Any]]] = None
     llm_analysis: Optional[Dict[str, Any]] = None
@@ -313,6 +314,7 @@ async def scan_codebase(
         posture = scan(extract_path)
         response["summary"] = posture["summary"]
         response["findings"] = posture["findings"]
+        response["paths"] = posture.get("paths") or []
         response["status"] = "success"
         response["message"] = "Scan completed successfully"
 

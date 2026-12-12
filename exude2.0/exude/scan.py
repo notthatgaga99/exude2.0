@@ -14,8 +14,12 @@ from exude.posture.files import python_files
 from holistic_security.exploitability_grader import VulnerabilityGrader
 
 
-def scan(path: str) -> Dict[str, Any]:
-    """Scan a codebase and return the posture report."""
+def scan(path: str, advisory: Optional[str] = None, llm: Any = None) -> Dict[str, Any]:
+    """Scan a codebase and return the posture report and graph paths.
+
+    `llm` is optional. With no client, each path stays under investigation
+    and the fix hint from the knowledge layer is the action statement.
+    """
     grader = VulnerabilityGrader()
     findings = []
     for candidate in _sql_candidates(path):
@@ -23,7 +27,28 @@ def scan(path: str) -> Dict[str, Any]:
         if graded:
             graded["type"] = "sql_injection"
             findings.append(graded)
-    return build_posture(path, findings=findings)
+    report = build_posture(path, findings=findings)
+    return _with_paths(report, path, advisory, llm)
+
+
+def _with_paths(report: Dict[str, Any], path: str, advisory: Optional[str], llm: Any) -> Dict[str, Any]:
+    from exude.graph.build import build_graph
+    from exude.graph.export import to_sarif, to_vex
+    from exude.graph.infer import infer_paths
+    from exude.graph.knowledge import weave
+    from exude.graph.paths import find_paths
+
+    graph = build_graph(path, advisory)
+    woven = []
+    for item in find_paths(graph):
+        judged = weave(item)
+        judged["snippets"] = {node: graph.snippet(node) for node in judged.get("node_ids") or []}
+        judged["kev"] = False
+        woven.append(judged)
+    report["paths"] = infer_paths(woven, client=llm)
+    report["sarif"] = to_sarif(report["paths"])
+    report["vex"] = to_vex(report["paths"], report.get("application") or "app")
+    return report
 
 
 def _py_files(path: Path) -> List[Path]:
