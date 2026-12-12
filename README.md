@@ -24,7 +24,7 @@ report = scan("./your_codebase")
 print(report["summary"])
 ```
 
-`POST /scan` returns the same `summary` and the action on each finding. Model-backed analysis is opt-in (`include_llm_analysis=true`), and a scan does not wait on it.
+`POST /scan` returns the same `summary`, the action on each finding, and `paths`. Model-backed analysis is opt-in (`include_llm_analysis=true`), and a scan does not wait on it. With no model, every path is `under_investigation`.
 
 Attach intel on a finding when you have it: `kev=True` and `epss=0.0-1.0`.
 
@@ -53,7 +53,7 @@ Ollama is the default model (`llama3.1:8b`).
 
 ```bash
 cd exude2.0
-python -m unittest exude.tests.test_posture exude.tests.test_scan exude.tests.test_hostile -v
+python -m unittest exude.tests.test_posture exude.tests.test_scan exude.tests.test_hostile exude.tests.test_bench exude.tests.test_graph -v
 ```
 
 | Folder | What it is |
